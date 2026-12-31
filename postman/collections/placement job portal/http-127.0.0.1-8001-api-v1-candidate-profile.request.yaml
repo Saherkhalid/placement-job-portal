@@ -1,0 +1,10 @@
+$kind: http-request
+name: http://127.0.0.1:8001/api/v1/candidate/profile
+description: ""
+url: http://127.0.0.1:8001/api/v1/candidate/profile
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{auth_secret_05n1}}"
+order: 3000
