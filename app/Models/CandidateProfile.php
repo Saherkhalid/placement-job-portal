@@ -1,58 +1,31 @@
-# Placement Job Portal API Documentation
+<?php
 
-## API Version
-Version 1
+namespace App\Models;
 
-## Base URL
-http://127.0.0.1:8001/api/v1
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-## Authentication
-Laravel Sanctum Bearer Token Authentication.
+class CandidateProfile extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'headline',
+        'bio',
+        'education',
+        'experience_years',
+        'city',
+        'resume_path',
+        'is_searchable',
+    ];
 
-## 1. Authentication Endpoints
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
-POST /auth/login
-POST /auth/logout
-
-## 2. Opportunities Endpoints
-
-GET /opportunities
-POST /opportunities
-GET /opportunities/{opportunity}
-PUT /opportunities/{opportunity}
-PATCH /opportunities/{opportunity}
-DELETE /opportunities/{opportunity}
-
-## 3. Candidate Profile Endpoints
-
-GET /candidate/profile
-PUT /candidate/profile
-
-## 4. Applications Endpoints
-
-POST /opportunities/{id}/apply
-GET /applications
-
-## HTTP Status Codes
-
-200 - Successful request
-201 - Resource created
-401 - Unauthorized
-403 - Forbidden
-404 - Resource not found
-409 - Duplicate application or conflict
-422 - Validation error
-
-## Security
-
-Protected endpoints require a valid
-Laravel Sanctum Bearer Token.
-
-Passwords and private user fields
-are excluded from API responses.
-
-## Response Format
-
-All API responses use JSON.
-Laravel API Resources structure the
-returned resource data.
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+}
