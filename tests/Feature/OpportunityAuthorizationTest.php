@@ -2,19 +2,30 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class OpportunityAuthorizationTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     */
-    public function test_example(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    public function test_guest_cannot_create_opportunity(): void
+    {
+        $response = $this->post('/employer/opportunities', []);
+
+        $response->assertRedirect('/login');
+    }
+
+    public function test_candidate_cannot_create_opportunity(): void
+    {
+        $candidate = User::factory()->create([
+            'role' => 'candidate',
+        ]);
+
+        $response = $this->actingAs($candidate)
+            ->post('/employer/opportunities', []);
+
+        $response->assertStatus(403);
     }
 }

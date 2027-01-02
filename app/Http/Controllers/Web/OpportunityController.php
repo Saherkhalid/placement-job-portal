@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
@@ -47,5 +48,37 @@ class OpportunityController extends Controller
 
         return redirect('/dashboard')
             ->with('success', 'Opportunity published successfully!');
+    }
+
+    public function publish(Request $request, Opportunity $opportunity)
+    {
+        $this->authorizeEmployerOwnership($request, $opportunity);
+
+        $opportunity->update([
+            'status' => 'active',
+        ]);
+
+        return back()->with('success', 'Opportunity published successfully.');
+    }
+
+    public function close(Request $request, Opportunity $opportunity)
+    {
+        $this->authorizeEmployerOwnership($request, $opportunity);
+
+        $opportunity->update([
+            'status' => 'closed',
+        ]);
+
+        return back()->with('success', 'Opportunity closed successfully.');
+    }
+
+    private function authorizeEmployerOwnership(Request $request, Opportunity $opportunity): void
+    {
+        abort_unless($request->user()->role === 'employer', 403);
+
+        abort_unless(
+            $opportunity->company->user_id === $request->user()->id,
+            403
+        );
     }
 }
